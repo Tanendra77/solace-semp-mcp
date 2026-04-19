@@ -1,15 +1,79 @@
 {
+  // ─── Solace SEMP MCP – project .mcp.json ──────────────────────────────────
+  // Copy this file to .mcp.json and fill in your broker credentials.
+  // IMPORTANT: Never commit .mcp.json – add it to .gitignore.
+  //
+  // Choose ONE of the three server entries below and delete the others:
+  //   1. solace-semp         → Docker image  (recommended for teams, no local install)
+  //   2. solace-semp-sse     → SSE endpoint  (server already running elsewhere)
+  //   3. solace-semp-local   → Local build   (contributors / dev workflow)
+  // ──────────────────────────────────────────────────────────────────────────
+
   "mcpServers": {
+
+    // ── Option 1: Docker (recommended for teams) ──────────────────────────────
+    //
+    // Pulls tanendra/solace-semp-mcp:latest and launches it in stdio mode.
+    // Brokers are configured entirely through environment variables – no volume
+    // mounts or brokers.json file needed, making this safe to use per-project.
+    //
+    // Broker env var pattern:
+    //   SEMP_BROKER_<NAME>_URL       HTTP(S) base URL of the SEMP API
+    //   SEMP_BROKER_<NAME>_USERNAME  SEMP admin username
+    //   SEMP_BROKER_<NAME>_PASSWORD  SEMP admin password
+    //   SEMP_BROKER_<NAME>_LABEL     Human-readable display name (optional)
+    //
+    // <NAME> is an uppercase alphanumeric identifier you choose (e.g. DEV, PROD).
+    // Add one set of four env vars per broker; there is no limit on the count.
+    
+    "solace-semp": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--no-healthcheck",           // required: health-check conflicts with stdio mode
+        "-e", "MCP_TRANSPORT=stdio",
+
+        // ── Broker 1 ──────────────────────────────────────────────────────────
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Local Dev Broker",
+
+        // ── Broker 2 (duplicate this block for each additional broker) ─────────
+        // "-e", "SEMP_BROKER_STAGING_URL=http://staging.example.com:8080",
+        // "-e", "SEMP_BROKER_STAGING_USERNAME=admin",
+        // "-e", "SEMP_BROKER_STAGING_PASSWORD=changeme",
+        // "-e", "SEMP_BROKER_STAGING_LABEL=Staging Broker",
+
+        "tanendra/solace-semp-mcp:latest"
+      ],
+      "env": {}
+    },
+
+    // ── Option 2: SSE endpoint (server already running) ───────────────────────
+    //
+    // Use when a shared SSE server is deployed (e.g. via docker compose up -d).
+    // Update the URL to wherever your server is listening.
+    // If MCP_API_KEY is set on the server, uncomment the "headers" line.
     "solace-semp-sse": {
       "type": "sse",
       "url": "http://localhost:3000/sse"
+      // "headers": { "Authorization": "Bearer <your-api-key>" }
     },
-    "solace-semp-stdio": {
+
+    // ── Option 3: Local Node build (development / contributors only) ───────────
+    //
+    // Run `npm run build` first. Broker credentials are read from brokers.json
+    // (copy brokers.json.example → brokers.json and fill in your values).
+    "solace-semp-local": {
+      "type": "stdio",
       "command": "node",
       "args": ["dist/index.js"],
       "env": {
         "MCP_TRANSPORT": "stdio"
       }
     }
+
   }
 }

@@ -245,20 +245,67 @@ npx @tanendra77/solace-semp-mcp setup
 
 The interactive wizard asks for scope (global or project) and your broker details, then writes the config automatically. See [doc/connecting-to-claude-code.md](./doc/connecting-to-claude-code.md) for the full setup guide.
 
-Alternatively, configure manually with a JSON block:
+Alternatively, add one of the blocks below to your `.mcp.json` manually. Pick the option that fits your setup, copy it in, and fill in your broker details.
 
-```json
+> **Tip:** copy [`.mcp.json.example`](./.mcp.json.example) to `.mcp.json` for a fully-commented template. Never commit `.mcp.json` — add it to `.gitignore`.
+
+#### Option 1 — Docker (recommended for teams)
+
+No local Node install or build step needed. Brokers are passed as environment variables so the file is portable across the whole team.
+
+Add one `SEMP_BROKER_<NAME>_*` block per broker. `<NAME>` is any uppercase identifier you choose (e.g. `DEV`, `PROD`).
+
+```jsonc
 {
   "mcpServers": {
     "solace-semp": {
-      "command": "npx",
-      "args": ["-y", "@tanendra77/solace-semp-mcp@latest"],
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--no-healthcheck",
+        "-e", "MCP_TRANSPORT=stdio",
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Dev Broker",
+        "tanendra/solace-semp-mcp:latest"
+      ],
+      "env": {}
+    }
+  }
+}
+```
+
+#### Option 2 — SSE endpoint (server already running)
+
+Use when a shared SSE server is deployed (e.g. via `docker compose up -d`). If `MCP_API_KEY` is set on the server, add an `"Authorization"` header.
+
+```jsonc
+{
+  "mcpServers": {
+    "solace-semp": {
+      "type": "sse",
+      "url": "http://localhost:3000/sse"
+      // "headers": { "Authorization": "Bearer <your-api-key>" }
+    }
+  }
+}
+```
+
+#### Option 3 — Local Node build (contributors / dev)
+
+Run `npm run build` first. Brokers are read from `brokers.json` (copy `brokers.json.example` → `brokers.json`).
+
+```jsonc
+{
+  "mcpServers": {
+    "solace-semp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/index.js"],
       "env": {
-        "MCP_TRANSPORT": "stdio",
-        "SEMP_BROKER_MY_URL": "http://your-solace-host:8080",
-        "SEMP_BROKER_MY_USERNAME": "admin",
-        "SEMP_BROKER_MY_PASSWORD": "yourpassword",
-        "SEMP_BROKER_MY_LABEL": "MyBroker"
+        "MCP_TRANSPORT": "stdio"
       }
     }
   }
