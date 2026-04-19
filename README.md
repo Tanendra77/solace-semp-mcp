@@ -12,9 +12,19 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@tanendra77/solace-semp-mcp">
-    <img src="https://img.shields.io/npm/v/@tanendra77/solace-semp-mcp?label=npm" alt="npm version" />
+    <img src="https://img.shields.io/npm/v/@tanendra77/solace-semp-mcp?style=flat-square&color=00C895&label=npm" alt="npm version" />
+  </a>
+  <a href="https://www.npmjs.com/package/@tanendra77/solace-semp-mcp">
+    <img src="https://img.shields.io/npm/dt/@tanendra77/solace-semp-mcp?style=flat-square&color=00C895&label=downloads" alt="npm downloads" />
+  </a>
+  <a href="https://hub.docker.com/r/tanendra/solace-semp-mcp">
+    <img src="https://img.shields.io/docker/pulls/tanendra/solace-semp-mcp?style=flat-square&color=00C895&label=docker%20pulls" alt="docker pulls" />
+  </a>
+  <a href="https://github.com/Tanendra77/solace-semp-mcp">
+    <img src="https://img.shields.io/github/stars/Tanendra77/solace-semp-mcp?style=flat-square&color=00C895" alt="GitHub stars" />
   </a>
 </p>
+
 
 ---
 
