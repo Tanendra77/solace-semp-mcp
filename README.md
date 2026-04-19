@@ -59,8 +59,195 @@ doc/            Reference notes and design material
 - Node.js `20+`
 - npm `10+` recommended
 - Reachable Solace PubSub+ broker with SEMP v2 enabled
+- docker
 
-## Installation
+## Quick setup (stdio)
+
+Pick your MCP client below. All options use Docker stdio — no local Node install or build step required. Replace the `SEMP_BROKER_DEV_*` values with your broker details. Add one `SEMP_BROKER_<NAME>_*` block per broker (`<NAME>` is any uppercase label you choose).
+
+### Claude Code
+
+User-level (available across all projects):
+
+```bash
+claude mcp add solace-semp --scope user \
+  -- docker run -i --rm \
+  --no-healthcheck \
+  -e MCP_TRANSPORT=stdio \
+  -e SEMP_BROKER_DEV_URL=http://localhost:8080 \
+  -e SEMP_BROKER_DEV_USERNAME=admin \
+  -e SEMP_BROKER_DEV_PASSWORD=admin \
+  -e "SEMP_BROKER_DEV_LABEL=Dev Broker" \
+  tanendra/solace-semp-mcp:latest
+```
+
+Project-level (shared via `.mcp.json`):
+
+```bash
+claude mcp add solace-semp --scope project \
+  -- docker run -i --rm \
+  --no-healthcheck \
+  -e MCP_TRANSPORT=stdio \
+  -e SEMP_BROKER_DEV_URL=http://localhost:8080 \
+  -e SEMP_BROKER_DEV_USERNAME=admin \
+  -e SEMP_BROKER_DEV_PASSWORD=admin \
+  -e "SEMP_BROKER_DEV_LABEL=Dev Broker" \
+  tanendra/solace-semp-mcp:latest
+```
+
+Manage servers:
+
+```bash
+claude mcp list                  # List configured servers
+claude mcp remove solace-semp    # Remove the server
+```
+
+verify in `.mcp.json` :
+```jsonc
+{
+  "mcpServers": {
+    "solace-semp": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--no-healthcheck",
+        "-e", "MCP_TRANSPORT=stdio",
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Dev Broker",
+        "tanendra/solace-semp-mcp:latest"
+      ],
+      "env": {}
+    }
+  }
+}
+```
+
+#### Claude Code Plugin
+
+The MCP server gives Claude the *tools*. The plugin gives Claude the *knowledge* of how to use them safely — dry-run workflows, end-state previews, confirmation gates for destructive ops, and Solace-specific limitations (e.g. no rename support).
+
+Install with one command, no git required:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Tanendra77/solace-semp-mcp/main/install-plugin.sh | bash
+```
+
+Then activate for a session:
+
+```bash
+cc --plugin-dir ~/.claude-plugins/solace-semp-mcp
+```
+
+Or load it permanently in `~/.claude/settings.json`:
+
+```json
+{
+  "plugins": [{ "path": "~/.claude-plugins/solace-semp-mcp" }]
+}
+```
+
+See [`plugin/README.md`](./plugin/README.md) for full details.
+
+### Cursor
+
+Config location: `.cursor/mcp.json` in your project root (or `~/.cursor/mcp.json` for global config)
+
+```json
+{
+  "mcpServers": {
+    "solace-semp": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--no-healthcheck",
+        "-e", "MCP_TRANSPORT=stdio",
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Dev Broker",
+        "tanendra/solace-semp-mcp:latest"
+      ]
+    }
+  }
+}
+```
+
+### Codex CLI
+
+```bash
+codex mcp add solace-semp \
+  -- docker run -i --rm \
+  --no-healthcheck \
+  -e MCP_TRANSPORT=stdio \
+  -e SEMP_BROKER_DEV_URL=http://localhost:8080 \
+  -e SEMP_BROKER_DEV_USERNAME=admin \
+  -e SEMP_BROKER_DEV_PASSWORD=admin \
+  -e "SEMP_BROKER_DEV_LABEL=Dev Broker" \
+  tanendra/solace-semp-mcp:latest
+```
+
+Manage servers:
+
+```bash
+codex mcp list                  # List configured servers
+codex mcp remove solace-semp    # Remove the server
+```
+
+### OpenCode
+
+Config location: `opencode.json` in your project root (or `~/.config/opencode/opencode.json` for global config)
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "solace-semp": {
+      "type": "local",
+      "command": [
+        "docker", "run", "-i", "--rm",
+        "--no-healthcheck",
+        "-e", "MCP_TRANSPORT=stdio",
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Dev Broker",
+        "tanendra/solace-semp-mcp:latest"
+      ],
+      "enabled": true
+    }
+  }
+}
+```
+
+### Antigravity (Google)
+
+Config location: `~/.gemini/antigravity/mcp_config.json`
+
+```json
+{
+  "mcpServers": {
+    "solace-semp": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--no-healthcheck",
+        "-e", "MCP_TRANSPORT=stdio",
+        "-e", "SEMP_BROKER_DEV_URL=http://localhost:8080",
+        "-e", "SEMP_BROKER_DEV_USERNAME=admin",
+        "-e", "SEMP_BROKER_DEV_PASSWORD=admin",
+        "-e", "SEMP_BROKER_DEV_LABEL=Dev Broker",
+        "tanendra/solace-semp-mcp:latest"
+      ]
+    }
+  }
+}
+```
+
+
+## Installation via package (beta)
 
 Package on npm: [npmjs.com/package/@tanendra77/solace-semp-mcp](https://www.npmjs.com/package/@tanendra77/solace-semp-mcp)
 
@@ -187,18 +374,6 @@ The `--no-healthcheck` flag is required in stdio mode because the HTTP server is
 docker build -t solace-semp-mcp:dev .
 ```
 
-Pass `--build-arg VERSION=1.0.0` to set the `org.opencontainers.image.version` label.
-
-### Publishing (automated)
-
-The GitHub Actions workflow at `.github/workflows/docker-publish.yml` builds and pushes a multi-platform image (`linux/amd64`, `linux/arm64`) to Docker Hub automatically when you push a version tag:
-
-```bash
-git tag v1.0.0
-git push --tags
-```
-
-Requires `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets to be configured.
 
 ## Running The Server
 
@@ -312,6 +487,8 @@ Run `npm run build` first. Brokers are read from `brokers.json` (copy `brokers.j
 }
 ```
 
+---
+
 ### HTTP/SSE Clients
 
 Run the server with `MCP_TRANSPORT=sse` and configure the client to connect to:
@@ -341,6 +518,7 @@ Logs are written to the console and to the `logs/` directory. Increase `LOG_LEVE
 
 ## Documentation
 
+- [plugin/README.md](./plugin/README.md) — Claude Code plugin install and usage
 - [QUICKSTART.md](./QUICKSTART.md) — fastest path to getting started
 - [doc/connecting-to-claude-code.md](./doc/connecting-to-claude-code.md) — detailed Claude Code setup
 - [doc/tools-reference.md](./doc/tools-reference.md) — every tool, endpoint, and safety tier

@@ -1,0 +1,26 @@
+{
+  "name": "@tanendra77/solace-semp-mcp-plugin",
+  "version": "0.1.0",
+  "description": "Claude Code plugin for solace-semp-mcp — guided, safe workflows for managing Solace PubSub+ brokers",
+  "author": {
+    "name": "Tanendra77",
+    "url": "https://github.com/Tanendra77"
+  },
+  "homepage": "https://github.com/Tanendra77/solace-semp-mcp/tree/main/plugin",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tanendra77/solace-semp-mcp.git",
+    "directory": "plugin"
+  },
+  "license": "MIT",
+  "keywords": ["solace", "semp", "mcp", "pubsub+", "claude", "claude-code", "plugin"],
+  "bin": {
+    "solace-semp-mcp-plugin": "./bin/solace-semp-mcp-plugin.js"
+  },
+  "files": [
+    ".claude-plugin/",
+    "skills/",
+    "bin/",
+    "README.md"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "solace-semp-mcp",
+  "version": "0.1.0",
+  "description": "Guided workflows for managing Solace PubSub+ brokers via the SEMP MCP server — safe, confirmed operations with dry-run previews, end-state config previews, and broker management best practices.",
+  "author": {
+    "name": "Tanendra77",
+    "url": "https://github.com/Tanendra77"
+  },
+  "homepage": "https://github.com/Tanendra77/solace-semp-mcp",
+  "repository": "https://github.com/Tanendra77/solace-semp-mcp",
+  "license": "MIT",
+  "keywords": ["solace", "semp", "mcp", "pubsub+", "messaging", "broker", "queue", "vpn"]
+}
